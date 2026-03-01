@@ -3,19 +3,33 @@
  */
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8002";
-const BRIEF_TOKEN = process.env.BRIEF_TOKEN || process.env.NEXT_PUBLIC_BRIEF_TOKEN || "";
+const BRIEF_TOKEN = process.env.NEXT_PUBLIC_BRIEF_TOKEN || process.env.BRIEF_TOKEN || "";
+
+// Detect if we're running in the browser (client component) or on the server
+const IS_BROWSER = typeof window !== "undefined";
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE}${path}`;
+  // Client components proxy through Next.js to avoid CORS/token issues
+  // Server components call the backend directly with the server-side token
+  const url = IS_BROWSER
+    ? path.replace("/api/", "/api/proxy/")  // e.g. /api/actions → /api/proxy/actions
+    : `${API_BASE}${path}`;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options?.headers as Record<string, string> || {}),
+  };
+
+  // Only add token for server-side direct calls
+  if (!IS_BROWSER) {
+    headers["X-Brief-Token"] = BRIEF_TOKEN;
+  }
+
   const res = await fetch(url, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Brief-Token": BRIEF_TOKEN,
-      ...(options?.headers || {}),
-    },
+    headers,
     // Revalidate every 60 seconds for server components
-    next: { revalidate: 60 },
+    ...(IS_BROWSER ? {} : { next: { revalidate: 60 } }),
   });
 
   if (!res.ok) {

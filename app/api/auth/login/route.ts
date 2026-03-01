@@ -19,8 +19,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing credentials" }, { status: 400 });
     }
 
-    // Check username
-    if (username !== CORRECT_USERNAME) {
+    // Check username (case-insensitive)
+    if (username.toLowerCase() !== CORRECT_USERNAME) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
