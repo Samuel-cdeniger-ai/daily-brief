@@ -1,5 +1,5 @@
 import NavBar from "@/components/NavBar";
-import { getSystem } from "@/lib/api";
+import { getSystem, RailwayService } from "@/lib/api";
 import StatusDot from "@/components/StatusDot";
 
 export const revalidate = 30;
@@ -164,6 +164,68 @@ export default async function SystemPage() {
                 >
                   {data.gateway.output}
                 </pre>
+              </div>
+            )}
+
+            {/* Railway Services */}
+            {data.railway_services && data.railway_services.length > 0 && (
+              <div style={{ marginTop: "1.5rem" }}>
+                <div style={{ fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.15em", color: "#555", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                  Railway Services
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                    gap: "0.75rem",
+                  }}
+                >
+                  {data.railway_services.map((svc: RailwayService) => (
+                    <a
+                      key={svc.name}
+                      href={svc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ textDecoration: "none" }}
+                    >
+                      <div
+                        style={{
+                          background: svc.healthy
+                            ? "rgba(34,197,94,0.06)"
+                            : "rgba(239,68,68,0.06)",
+                          border: `1px solid ${svc.healthy ? "rgba(34,197,94,0.18)" : "rgba(239,68,68,0.18)"}`,
+                          borderRadius: 8,
+                          padding: "10px 14px",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          transition: "background 0.15s",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: "50%",
+                            flexShrink: 0,
+                            background: svc.healthy ? "#22c55e" : "#ef4444",
+                            boxShadow: svc.healthy
+                              ? "0 0 6px rgba(34,197,94,0.6)"
+                              : "0 0 6px rgba(239,68,68,0.6)",
+                          }}
+                        />
+                        <div style={{ overflow: "hidden" }}>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#e8e8e8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                            {svc.name}
+                          </div>
+                          <div style={{ fontSize: "0.62rem", color: svc.healthy ? "#4ade80" : "#f87171", marginTop: 2 }}>
+                            {svc.healthy ? `HTTP ${svc.status_code}` : svc.status_code ? `HTTP ${svc.status_code}` : "Unreachable"}
+                          </div>
+                        </div>
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </>

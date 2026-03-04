@@ -30,6 +30,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
     headers,
     // Revalidate every 60 seconds for server components
     ...(IS_BROWSER ? {} : { next: { revalidate: 60 } }),
+    signal: AbortSignal.timeout(20000), // 20s timeout
   });
 
   if (!res.ok) {
@@ -181,8 +182,16 @@ export interface PropertiesData {
   properties: Property[];
 }
 
+export interface RailwayService {
+  name: string;
+  url: string;
+  status_code: number;
+  healthy: boolean;
+}
+
 export interface SystemData {
   cron_jobs: CronJob[];
   summary: { total: number; ok: number; error: number; idle: number };
   gateway: { healthy: boolean; output: string; return_code: number };
+  railway_services?: RailwayService[];
 }
